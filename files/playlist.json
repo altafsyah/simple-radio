@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Morning Coffee",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/morning-coffee.mp3"
+  },
+  {
+    "title": "Plants",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/plants.mp3"
+  },
+  {
+    "title": "Whatever",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/whatever.mp3"
+  },
+  {
+    "title": "Foggy Headed",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/foggy-headed.mp3"
+  },
+  {
+    "title": "Clouds",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/clouds.mp3"
+  },
+  {
+    "title": "City Lights",
+    "artist": "HoliznaCC0",
+    "album": "Be Happy With Who You Are",
+    "filePath": "audio/lofi/city-lights.mp3"
+  },
+  {
+    "title": "All The Way Sad",
+    "artist": "HoliznaCC0",
+    "album": "Lo-fi And Chill",
+    "filePath": "audio/lofi/all-the-way-sad.mp3"
+  },
+  {
+    "title": "Please Don't Go",
+    "artist": "HoliznaCC0",
+    "album": "Be Happy With Who You Are",
+    "filePath": "audio/lofi/please-dont-go.mp3"
+  }
+]

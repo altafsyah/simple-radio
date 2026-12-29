@@ -1,0 +1,23 @@
+# Local environment
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.code-workspace
+
+# Build and test output
+/bin/
+/build/
+/dist/
+/simple-radio
+*.exe
+*.test
+*.out
+
+# Local OS files
+.DS_Store
+Thumbs.db
