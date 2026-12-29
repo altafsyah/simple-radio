@@ -27,50 +27,40 @@ The frontend uses locally installed system fonts through CSS font stacks. It shi
 
 ## Configuration
 
-Copy [`.env.example`](.env.example) to `.env` and edit the settings you need. The server reads process environment variables at startup, so load the file in your shell before starting it. Git ignores local env files.
+Copy [`.env.example`](.env.example) to `.env` in the project root and edit the settings you need. From the project root, `go run .` loads `.env` at startup. Variables already set in the process environment take precedence. The file is optional and Git ignores it.
+
+For a Render deployment, set the Go server's `RADIO_*` variables in the service dashboard. If you host the static frontend on Cloudflare Pages, set `radio-api-base` in `frontend/index.html` to the public backend URL. [Render environment variables](https://render.com/docs/configure-environment-variables) · [Cloudflare Pages build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/)
+
+Use one `KEY=value` per line. Blank lines and lines starting with `#` are ignored. Single and double quotes can surround literal values.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `RADIO_HOST` | Empty | Bind address. Empty listens on all interfaces. Use `127.0.0.1` for local-only access. |
 | `RADIO_PORT` | `8448` | HTTP port from 1 to 65535. |
 | `RADIO_SOURCE` | `playlist` | Selects `playlist` or `upstream`. |
-| `RADIO_PLAYLIST_FILE` | `files/playlist.json` | Playlist JSON file. Relative paths here are resolved from the server's working directory. |
+| `RADIO_PLAYLIST_FILE` | `app/files/playlist.json` | Playlist JSON file. Relative paths here are resolved from the server's working directory. |
 | `RADIO_UPSTREAM_URL` | Empty | Required in upstream mode. Use a direct HTTP(S) MP3 stream URL. |
 | `RADIO_READ_HEADER_TIMEOUT` | `5s` | Time limit for reading HTTP request headers. |
 | `RADIO_IDLE_TIMEOUT` | `60s` | Time limit for idle HTTP keep-alive connections between requests. |
 
-For live mode, set these values in `.env`, replacing the example URL with your feed:
+For live mode, set `RADIO_SOURCE` and `RADIO_UPSTREAM_URL` in `.env` or in the server's environment. Replace the example URL with your feed.
 
 ```dotenv
 RADIO_SOURCE=upstream
 RADIO_UPSTREAM_URL=https://radio.example.org/live.mp3
 ```
 
-**PowerShell**
+To switch back, set `RADIO_SOURCE=playlist`. Restart the process whenever you change the configuration. You can reuse the same binary.
 
-```powershell
-Get-Content .env | ForEach-Object {
-    if ($_ -match '^(RADIO_[A-Z_]+)=(.*)$') {
-        Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2]
-    }
-}
-go run .
-```
+### Testing a live relay
 
-**Bash**
+Use [`.env.upstream.example`](.env.upstream.example) as your local `.env` and run `go run .`. It points to the public [GWES WeatherRadio relay for NOAA station KXI87](https://www.weatherradio.org/state/tx). After startup, `GET /api/now-playing` reports `mode: "live"` and `status: "on_air"` once the server receives audio. `GET /` carries the relayed MP3 stream.
 
-```bash
-set -a
-. ./.env
-set +a
-go run .
-```
-
-To switch back, set `RADIO_SOURCE=playlist` in `.env`. Reload the environment and restart the process whenever you change sources. You can reuse the same binary.
+To test with your own source, start another instance in playlist mode on port `9448` and set `RADIO_UPSTREAM_URL=http://127.0.0.1:9448/` in the relay's environment.
 
 ## Editing the playlist
 
-The array in [`files/playlist.json`](files/playlist.json) defines playback order. Each entry requires `title` and `filePath` and may include `artist` and `album`. Relative `filePath` values are resolved from the JSON file's directory. Restart the server after changing the playlist. If you distribute a built binary in playlist mode, include the playlist JSON and its MP3 assets.
+The array in [`app/files/playlist.json`](app/files/playlist.json) defines playback order. Each entry requires `title` and `filePath` and may include `artist` and `album`. Relative `filePath` values are resolved from the JSON file's directory. Restart the server after changing the playlist. When distributing a built binary, include `app/files/` for playlist mode and start the binary from the directory containing `app/`.
 
 ## HTTP API
 
@@ -119,8 +109,10 @@ Tests cover environment validation, startup mode selection, MP3 parsing and file
 | --- | --- |
 | [`main.go`](main.go) | Environment configuration, source selection, and server startup |
 | [`app/`](app/) | Playlist timeline, HTTP handlers, live relay, and tests |
+| [`app/helper/`](app/helper/) | Environment file loader |
+| [`.env.example`](.env.example) | Template for local backend settings |
 | [`frontend/`](frontend/) | Standalone radio player using HTML, CSS, and JavaScript |
-| [`files/playlist.json`](files/playlist.json) | Playlist order and metadata |
-| [`files/audio/lofi/`](files/audio/lofi/) | Local lo-fi playlist assets |
+| [`app/files/playlist.json`](app/files/playlist.json) | Playlist order and metadata |
+| [`app/files/audio/lofi/`](app/files/audio/lofi/) | Local lo-fi playlist assets |
 
-The bundled recordings are by **HoliznaCC0** and released under CC0 1.0 Universal. Track-by-track credits and download provenance are in the [audio sources file](files/audio/lofi/SOURCES.md).
+The bundled recordings are by **HoliznaCC0** and released under CC0 1.0 Universal. Track-by-track credits and download provenance are in the [audio sources file](app/files/audio/lofi/SOURCES.md).

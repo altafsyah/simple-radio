@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"simple-radio/app/helper"
 )
 
 func TestNewServerPlaylist(t *testing.T) {
@@ -23,7 +25,7 @@ func TestNewServerPlaylist(t *testing.T) {
 	}{
 		{
 			name:              "defaults",
-			playlist:          "files/playlist.json",
+			playlist:          "app/files/playlist.json",
 			addr:              ":8448",
 			readHeaderTimeout: 5 * time.Second,
 			idleTimeout:       time.Minute,
@@ -91,6 +93,42 @@ func TestNewServerUpstream(t *testing.T) {
 	server.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/api/tracks/1", nil))
 	if recorder.Code != http.StatusNotFound {
 		t.Fatalf("upstream track endpoint status = %d, want 404", recorder.Code)
+	}
+}
+
+func TestNewServerLoadsUpstreamFromEnvFile(t *testing.T) {
+	clearRadioEnv(t)
+	for _, key := range []string{"RADIO_SOURCE", "RADIO_PORT", "RADIO_UPSTREAM_URL"} {
+		if err := os.Unsetenv(key); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("RADIO_HOST", "127.0.0.1")
+	t.Chdir(t.TempDir())
+	config := "\ufeff# Test upstream\r\n\r\n" +
+		"RADIO_HOST=0.0.0.0\r\nRADIO_PORT=8448\r\nRADIO_PORT=9448\r\n" +
+		"RADIO_SOURCE = 'upstream'\r\nRADIO_UPSTREAM_URL=\"http://127.0.0.1:18888/live?token=a=b\"\r\n"
+	if err := os.WriteFile(envFilePath, []byte(config), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := helper.LoadEnvFile(envFilePath); err != nil {
+		t.Fatal(err)
+	}
+	if url := os.Getenv("RADIO_UPSTREAM_URL"); url != "http://127.0.0.1:18888/live?token=a=b" {
+		t.Fatalf("unexpected upstream URL %q", url)
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	server, err := newServer(ctx, envValue("RADIO_SOURCE", "playlist"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if server.Addr != "127.0.0.1:9448" {
+		t.Fatalf("server address = %q, want 127.0.0.1:9448", server.Addr)
+	}
+	if status := readStationStatus(t, server.Handler); status.Mode != "live" {
+		t.Fatalf("mode = %q, want live", status.Mode)
 	}
 }
 

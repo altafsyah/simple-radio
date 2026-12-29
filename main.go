@@ -13,9 +13,15 @@ import (
 	"time"
 
 	"simple-radio/app"
+	"simple-radio/app/helper"
 )
 
+const envFilePath = ".env"
+
 func main() {
+	if err := helper.LoadEnvFile(envFilePath); err != nil {
+		log.Fatal(err)
+	}
 	mode := envValue("RADIO_SOURCE", "playlist")
 	server, err := newServer(context.Background(), mode)
 	if err != nil {
@@ -54,7 +60,7 @@ func newServer(ctx context.Context, mode string) (*http.Server, error) {
 func newRadioHandler(ctx context.Context, mode string) (http.Handler, error) {
 	switch mode {
 	case "playlist":
-		sources, err := app.LoadPlaylist(envValue("RADIO_PLAYLIST_FILE", "files/playlist.json"))
+		sources, err := app.LoadPlaylist(envValue("RADIO_PLAYLIST_FILE", "app/files/playlist.json"))
 		if err != nil {
 			return nil, err
 		}
