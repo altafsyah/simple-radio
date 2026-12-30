@@ -15,6 +15,11 @@ func (r *Radio) Handler() http.Handler {
 
 func radioHandler(stream, nowPlaying, track http.HandlerFunc) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Write([]byte("ok\n"))
+	})
 	mux.HandleFunc("GET /{$}", stream)
 	mux.HandleFunc("GET /api/now-playing", nowPlaying)
 	if track != nil {

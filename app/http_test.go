@@ -117,6 +117,30 @@ func TestPlaylistTrackRequests(t *testing.T) {
 	}
 }
 
+func TestHealthCheck(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		handler http.Handler
+	}{
+		{"playlist", playlistHTTPFixture().Handler()},
+		{"upstream reconnecting", (&Upstream{status: "reconnecting"}).Handler()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			tc.handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+			if response.Code != http.StatusOK || response.Body.String() != "ok\n" {
+				t.Fatalf("health check returned HTTP %d with body %q", response.Code, response.Body.String())
+			}
+			if got := response.Header().Get("Cache-Control"); got != "no-store" {
+				t.Errorf("Cache-Control = %q, want no-store", got)
+			}
+			if got := response.Header().Get("Content-Type"); got != "text/plain; charset=utf-8" {
+				t.Errorf("Content-Type = %q, want text/plain; charset=utf-8", got)
+			}
+		})
+	}
+}
+
 func TestPlaylistRoutingAndCORS(t *testing.T) {
 	handler := playlistHTTPFixture().Handler()
 	for _, tc := range []struct {
