@@ -108,3 +108,23 @@ Tests cover environment validation, startup mode selection, MP3 parsing and file
 | [`app/files/audio/lofi/`](app/files/audio/lofi/) | Local lo-fi playlist assets |
 
 The bundled recordings are by **HoliznaCC0** and released under CC0 1.0 Universal. Track-by-track credits and download provenance are in the [audio sources file](app/files/audio/lofi/SOURCES.md).
+
+## ☕ Support Me
+
+<br>
+
+<div align="center">
+    <a href='https://saweria.co/azizlutfi' target='_blank'>
+        <img src="docs/saweria.png" width="200" alt="Saweria QR">
+    </a>
+</div>
+
+<br>
+
+<div align="center">
+    <a href='https://ko-fi.com/G6F0250F9R' target='_blank'>
+        <img height='36' style='border:0px;height:72px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' />
+    </a>
+</div>
+
+<hr>
