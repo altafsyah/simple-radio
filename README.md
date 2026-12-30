@@ -74,6 +74,7 @@ The array in [`app/files/playlist.json`](app/files/playlist.json) defines playba
 | `GET /` | Continuous MP3 stream from the current position in the playlist. | Continuous MP3 relay. Returns `503` while the feed is unavailable. |
 | `GET /api/now-playing` | Returns `mode: "playlist"`, track metadata, `trackUrl`, `startedAt`, `serverTime`, `durationMs`, and `positionMs`. | Returns `mode: "live"`, `status` (`connecting`, `on_air`, or `reconnecting`), and `serverTime`. The current connection start time and station name are included when available. |
 | `GET /api/tracks/{id}` | Serves a track by its playlist ID. HTTP Range requests return `206 Partial Content` for valid ranges. | Returns `404`. |
+| `GET /api/up-next` | Returns up to three tracks that follow the current one, each with `title`, `artist`, and `album`. | Returns `404`. |
 
 ## How it works
 
