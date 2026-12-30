@@ -21,6 +21,20 @@ The server defaults to playlist mode on port `8448`. Open [the local health endp
 
 If you change `RADIO_PORT`, set the meta tag to the matching local URL. The player uses system fonts.
 
+## Run with Docker
+
+With Docker and Docker Compose installed, run this from the repository root. Go is not needed.
+
+```sh
+docker compose up --build
+```
+
+Open [http://localhost:8080](http://localhost:8080) and select the record. The server listens on port `8448`. Use the player on the machine that runs Docker, because it only finds port `8448` automatically on `localhost`.
+
+For upstream mode, set `RADIO_SOURCE` and `RADIO_UPSTREAM_URL` in `.env`, then run the command again. Compose passes only these two settings to the server. A feed running on the Docker host is not reachable through `127.0.0.1` from inside the container.
+
+Stop the containers with `docker compose down`.
+
 ## Configuration
 
 Copy [`.env.example`](.env.example) to `.env` in the project root and edit the settings you need. From the project root, `go run .` loads `.env` at startup. Variables already set in the process environment take precedence. The file is optional and Git ignores it.
